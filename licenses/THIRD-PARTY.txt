@@ -1,0 +1,14 @@
+Сторонние компоненты
+
+CustomTkinter: https://github.com/TomSchimansky/CustomTkinter
+Pillow: https://python-pillow.org/
+pywinauto: https://github.com/pywinauto/pywinauto
+pywin32: https://github.com/mhammond/pywin32
+pynput: https://github.com/moses-palmer/pynput
+Tesseract/tesserocr: https://github.com/sirfz/tesserocr
+Модели распознавания: https://github.com/tesseract-ocr/tessdata_fast
+PyInstaller: https://pyinstaller.org/
+Inno Setup: https://jrsoftware.org/isinfo.php
+
+Лицензии моделей, tesserocr и Inno Setup находятся в этой папке.
+Метаданные и лицензии Python-пакетов включаются при сборке приложения.
