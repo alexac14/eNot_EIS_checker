@@ -13,14 +13,6 @@ import time
 from .domain import pick_certificate
 from .engine import AutomationError
 
-TRAINING_MARKER = '[УЧЕБНЫЙ ИМИТАТОР]'
-
-
-def target_matches(title, mode):
-    training = TRAINING_MARKER.casefold() in title.casefold()
-    return training if mode=='simulator' else not training
-
-
 def norm(s):
     return re.sub(r'\s+', ' ', str(s)).strip().casefold().replace('ё', 'е').rstrip(':')
 
@@ -111,17 +103,13 @@ class InputMonitor:
 
 
 class WindowsDriver:
-    def __init__(self, settings, stop, process_name='eNot.exe', target_mode='real'):
+    def __init__(self, settings, stop, process_name='eNot.exe'):
         self.settings, self.stop = settings, stop
         self.ocr = LocalOCR()
         self.apps = {}
         self.main = self.scope = None
         self.expected = {}
         self.process_name = process_name
-        if target_mode not in ('real','simulator'):
-            raise ValueError('Неизвестный режим подключения.')
-        self.target_mode = target_mode
-
     def prepare(self):
         import win32gui, win32process
         from pywinauto import Application
@@ -146,16 +134,13 @@ class WindowsDriver:
                     name = buf.value
                 finally:
                     handle.Close()
-                if (Path(name).name.casefold() == self.process_name.casefold() and
-                    win32gui.GetWindow(hwnd, 4) == 0 and
-                    target_matches(win32gui.GetWindowText(hwnd),self.target_mode)):
+                if Path(name).name.casefold() == self.process_name.casefold() and win32gui.GetWindow(hwnd, 4) == 0:
                     candidates.append((hwnd, pid))
             except Exception:
                 return
         win32gui.EnumWindows(visit, None)
         if len(candidates) != 1:
-            target='учебного имитатора' if self.target_mode=='simulator' else 'настоящего еНот'
-            raise AutomationError('Нужно одно открытое главное окно '+target+'. Режимы подключения не смешиваются.')
+            raise AutomationError('Нужно одно открытое главное окно eNot.exe. Запустите еНот и закройте лишние экземпляры.')
         self.hwnd, self.pid = candidates[0]
         for backend in ('win32', 'uia'):
             self.apps[backend] = Application(backend=backend).connect(process=self.pid)
@@ -553,7 +538,7 @@ class WindowsDriver:
         safe_names = {'Добавить','Подписать','Запросы в ЗАГС','Реестр нотариальных действий ЕИС','Поиск брачных договоров',
                       'Фамилия','Имя','Отчество','Дата рождения','Тип АГС','ОК','Отмена'}
         self.prepare()
-        report = dict(process='eNot.exe', target_mode=self.target_mode, controls=[], ocr_available=(Path(__file__).parent/'models/rus.traineddata').exists())
+        report = dict(process='eNot.exe', controls=[], ocr_available=(Path(__file__).parent/'models/rus.traineddata').exists())
         for control in self.controls():
             try:
                 info = dict(class_name=control.class_name(), kind=control.friendly_class_name())
