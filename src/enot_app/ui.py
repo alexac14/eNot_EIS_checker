@@ -40,15 +40,6 @@ class ValidationField(Field):
 def make_field(parent, key, compact=False):
     for k,label,ph,req,cap,live,blur in multi.SPEC:
         if k == key:
-            if live:
-                formatter = live
-                def live(value, formatter=formatter, key=key):
-                    import re
-                    allowed = r'[0-9.]*' if key in ('dob','issued') else (r'[0-9\s-]*' if key=='snils' else r'[0-9\s]*')
-                    limit = 11 if key=='snils' else (10 if key=='passport' else 8)
-                    if not re.fullmatch(allowed,value) or len(re.sub(r'\D','',value))>limit:
-                        return value
-                    return formatter(value)
             return ValidationField(parent, None if compact else label, ph, required=req,
                                    caption=None if compact else cap, live_format=live,
                                    on_blur_format=blur, height=38 if compact else 40)
