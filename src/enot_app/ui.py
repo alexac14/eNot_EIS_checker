@@ -295,9 +295,12 @@ class App(DealsSideApp):
         self.overlay = ctk.CTkToplevel(self)
         self.overlay.title('Выполняются проверки еНот')
         self.overlay.attributes('-topmost',True)
-        self.overlay.geometry('680x145+30+20')
+        # Верхняя плашка перекрывает вкладку брачных договоров и получает клик
+        # вместо еНот. Внизу слева она не закрывает навигацию и рабочие диалоги.
+        overlay_y=max(20,self.winfo_screenheight()-round(170*self.scale()))
+        self.overlay.geometry(f'580x130+20+{overlay_y}')
         self.overlay.resizable(False,False)
-        ctk.CTkLabel(self.overlay,text='Идёт проверка. Не трогайте мышь и клавиатуру.',font=F(17,'bold')).pack(padx=15,pady=(12,3))
+        ctk.CTkLabel(self.overlay,text='Идёт проверка. Не трогайте мышь и клавиатуру.',font=F(15,'bold')).pack(padx=15,pady=(12,3))
         self.progress_label = ctk.CTkLabel(self.overlay,text='Подготовка еНот…',font=F(13))
         self.progress_label.pack()
         ctk.CTkButton(self.overlay,text='Остановить · F8',command=self.stop.stop).pack(pady=8)
