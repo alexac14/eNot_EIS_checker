@@ -110,6 +110,7 @@ class WindowsDriver:
         self.main = self.scope = None
         self.expected = {}
         self.process_name = process_name
+        self.progress_visibility = lambda visible:None
     def prepare(self):
         import win32gui, win32process
         from pywinauto import Application
@@ -222,6 +223,8 @@ class WindowsDriver:
         return self.wait(attempt, 'Не найден элемент «'+text+'».') if wait else attempt()
 
     def click(self, text, kinds=None):
+        if self.scope is self.main and text in ('Добавить','Подписать'):
+            self.progress_visibility(False)
         self.guard()
         control = self.find(text, kinds, wait=False)
         if control is not None:
@@ -257,6 +260,7 @@ class WindowsDriver:
         self.wait(lambda: not self._dialogs(), 'Диалог еНот не закрылся. Проверьте сообщение в еНот.')
         self.scope = self.main
         self.main.set_focus()
+        self.progress_visibility(True)
 
     def _signature_owned(self, hwnd, certificate_handle):
         """Дополнительное окно должно принадлежать еНоту/окну выбора сертификата."""
