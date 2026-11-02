@@ -3,6 +3,11 @@ import customtkinter as ctk
 
 class CenteredToplevel(ctk.CTkToplevel):
     _deactivate_windows_window_header_manipulation = True
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        # До первого отображения WM: компоновка и позиция готовятся невидимо.
+        # Не используем withdraw, конфликтовавший с состоянием окна CTk.
+        self.attributes('-alpha',0.0)
     def destroy(self):
         from enot_mockup_multi import cancel_callbacks
         if self.winfo_exists():cancel_callbacks(self)
@@ -35,19 +40,20 @@ def center_child(window,parent,modal=False,on_show=None):
         win32gui.SetWindowPos(handle,0,x,y,0,0,0x1|0x4|0x10)
     def show():
         if not window.winfo_exists():return
-        # Не вызываем update/update_idletasks из after_idle: CTk при создании
-        # заголовка временно скрывает окно и восстанавливает его таймером.
-        # Явно показываем после этого этапа и берём grab только видимым окном.
-        window.deiconify()
         if not window.winfo_viewable():
-            jobs.append(window.after(20,show))
+            jobs.append(window.after(5,show))
             return
         position()
         window.lift()
+        window.attributes('-alpha',1.0)
         if modal:window.grab_set()
         if on_show:on_show()
-        jobs.append(window.after(220,position))
-    jobs.append(window.after(50,show))
+    def prepare():
+        if not window.winfo_exists():return
+        position()
+        # Обрабатываем Map/Configure при нулевой прозрачности, затем один показ.
+        jobs.append(window.after(20,show))
+    jobs.append(window.after_idle(prepare))
 
 def place_progress(window,rect,visible=True):
     import win32gui
