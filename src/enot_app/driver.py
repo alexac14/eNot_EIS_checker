@@ -111,7 +111,7 @@ class WindowsDriver:
         self.expected = {}
         self.process_name = process_name
         self.progress_visibility = lambda visible:None
-    def prepare(self):
+    def prepare(self, inspect_only=False):
         import win32gui, win32process
         from pywinauto import Application
         candidates = []
@@ -146,6 +146,9 @@ class WindowsDriver:
         for backend in ('win32', 'uia'):
             self.apps[backend] = Application(backend=backend).connect(process=self.pid)
         self.main = self.apps['win32'].window(handle=self.hwnd).wrapper_object()
+        self.scope = self.main
+        if inspect_only:
+            return
         if not self.main.is_enabled() or self._dialogs():
             raise AutomationError('Перед запуском закройте открытые диалоги еНот.')
         self.main.restore()
